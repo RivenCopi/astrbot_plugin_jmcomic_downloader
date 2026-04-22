@@ -1,0 +1,82 @@
+{
+  "download": {
+    "description": "下载设置",
+    "type": "object",
+    "items": {
+      "max_count": {
+        "description": "单次下载上限（张），超出则分情况处理",
+        "type": "int",
+        "default": 250
+      },
+      "client": {
+        "description": "jmcomic 客户端实现",
+        "type": "string",
+        "default": "api",
+        "options": ["api", "html"]
+      },
+      "use_cache": {
+        "description": "优先使用本地缓存",
+        "type": "bool",
+        "default": true
+      }
+    }
+  },
+  "send": {
+    "description": "消息发送设置",
+    "type": "object",
+    "items": {
+      "merge_size": {
+        "description": "合并转发的消息数上限（QQ 硬上限 99）",
+        "type": "int",
+        "default": 99
+      },
+      "retry_count": {
+        "description": "发送文件失败时的重试次数",
+        "type": "int",
+        "default": 3
+      },
+      "retry_delay": {
+        "description": "重试延迟基数（秒，采用指数退避）",
+        "type": "float",
+        "default": 1.0
+      }
+    }
+  },
+  "compress": {
+    "description": "压缩设置",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用自动压缩",
+        "type": "bool",
+        "default": true
+      },
+      "encrypt": {
+        "description": "使用 AES 加密（需要 pyzipper）",
+        "type": "bool",
+        "default": true
+      },
+      "password": {
+        "description": "压缩密码",
+        "type": "string",
+        "default": "114514"
+      }
+    }
+  },
+  "network": {
+    "description": "网络设置",
+    "type": "object",
+    "items": {
+      "proxy": {
+        "description": "代理地址（留空则无代理）",
+        "type": "string",
+        "default": ""
+      },
+      "cookies": {
+        "description": "Cookie 配置（JSON 或 key=value 格式）",
+        "type": "text",
+        "default": ""
+      }
+    }
+  }
+}

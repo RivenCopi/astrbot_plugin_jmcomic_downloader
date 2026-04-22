@@ -1,14 +1,174 @@
-# astrbot-plugin-helloworld
+# AstrBot JMComic 漫画下载器
 
-AstrBot 插件模板 / A template plugin for AstrBot plugin feature
+一个为 AstrBot 设计的 JMComic（禁漫天堂）漫画下载插件，支持高效下载、多章节处理、加密压缩打包和本地缓存。
 
-> [!NOTE]
-> This repo is just a template of [AstrBot](https://github.com/AstrBotDevs/AstrBot) Plugin.
-> 
-> [AstrBot](https://github.com/AstrBotDevs/AstrBot) is an agentic assistant for both personal and group conversations. It can be deployed across dozens of mainstream instant messaging platforms, including QQ, Telegram, Feishu, DingTalk, Slack, LINE, Discord, Matrix, etc. In addition, it provides a reliable and extensible conversational AI infrastructure for individuals, developers, and teams. Whether you need a personal AI companion, an intelligent customer support agent, an automation assistant, or an enterprise knowledge base, AstrBot enables you to quickly build AI applications directly within your existing messaging workflows.
+## 功能特性
 
-# Supports
+✨ **主要功能：**
+- 📥 通过 `/jm` 指令快速下载禁漫天堂漫画
+- 🔢 支持从混合文本中自动提取数字（车号）
+- 📚 支持单章、多章、章节范围等灵活下载方式
+- 🚀 QQ 合并转发，图片自动编号排序（最多 99 张/转发）
+- 💾 支持本地缓存，重复下载直接使用缓存
+- 📦 自动生成压缩文件，支持 AES-256 加密（可配置密码）
+- ⚙️ 高度可配置，支持下载限制、批量大小、超时控制等
 
-- [AstrBot Repo](https://github.com/AstrBotDevs/AstrBot)
-- [AstrBot Plugin Development Docs (Chinese)](https://docs.astrbot.app/dev/star/plugin-new.html)
-- [AstrBot Plugin Development Docs (English)](https://docs.astrbot.app/en/dev/star/plugin-new.html)
+## 安装
+
+1. 将此插件放入 AstrBot 的 `plugins` 目录
+2. 安装依赖：
+```bash
+pip install jmcomic>=2.6.18 aiofiles>=23.0.0 pyzipper>=0.3.7
+```
+
+## 使用方法
+
+### 基本指令
+
+```
+/jm <数字>                  # 下载整个漫画
+/jm <数字> pXXX             # 下载第 XXX 章
+/jm <数字> pXXX-pYYY        # 下载第 XXX 到 YYY 章
+/jm <数字> pXXX pYYY pZZZ  # 下载第 XXX、YYY、ZZZ 章
+```
+
+**示例：**
+
+```
+/jm 350234                  # 直接指定车号
+/jm 吉米里番350234           # 从混合文本中自动提取车号
+/jm 350234 p1               # 只下载第 1 章
+/jm 350234 p1-p5            # 下载第 1~5 章
+/jm 350234 p1 p3 p5         # 下载第 1、3、5 章
+```
+
+## 配置
+
+在 `_conf_schema.json` 中配置以下选项：
+
+### 下载相关（download 段）
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `max_images` | int | 500 | 单个漫画/章节最多下载的图片数量 |
+| `client` | string | "api" | jmcomic 客户端实现："api" 或 "html" |
+| `timeout` | int | 30 | 网络超时时间（秒） |
+
+### 发送相关（send 段）
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `merge_size` | int | 99 | 合并转发中单条转发的最大消息数（QQ 限制 99） |
+| `retry_count` | int | 3 | 发送失败重试次数 |
+| `retry_delay` | float | 1.0 | 重试延迟（秒）|
+
+### 压缩相关（compress 段）
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `enable_zip` | bool | true | 是否生成压缩文件 |
+| `encrypt` | bool | true | 是否加密压缩包（需要 pyzipper） |
+| `password` | string | "114514" | 压缩包密码 |
+
+### 缓存相关（cache 段）
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `enable_cache` | bool | true | 是否启用本地缓存 |
+| `cache_ttl` | int | 604800 | 缓存过期时间（秒，默认 7 天） |
+
+### 其他选项
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `debug` | bool | false | 启用详细日志 |
+| `max_chapters` | int | 10 | 单次下载最多支持的章节数 |
+
+## 工作流程
+
+1. **提取车号** - 用户输入 `/jm` 指令，插件自动从消息中提取数字
+2. **解析章节** - 支持 `pXXX`、`pXXX-pYYY` 等格式，返回章节列表
+3. **检查缓存** - 优先使用本地缓存（目录: `JMxxxxxx/ChapterN/`）
+4. **下载漫画** - 通过 jmcomic 库下载到本地，按规则收集图片
+5. **编号排序** - 按文件名中的数字排序，生成编号消息 `[00001]`、`[00002]` 等
+6. **QQ 合并转发** - 分批发送图片（最多 99 张/转发），自动分割
+7. **生成压缩包** - 可选生成加密 zip 文件供用户下载保存
+
+## 依赖项
+
+- `jmcomic >= 2.6.18` - 禁漫天堂 Python API 库
+- `aiofiles >= 23.0.0` - 异步文件操作库  
+- `pyzipper >= 0.3.7` - ZIP 加密库（可选，用于加密压缩）
+- `astrbot >= 4.16` - AstrBot 框架
+
+## 缓存管理
+
+插件会在本地缓存已下载的漫画，目录结构如下：
+
+```
+data/
+├── JM350234/
+│   ├── Chapter1/
+│   │   ├── 00001.jpg
+│   │   ├── 00002.jpg
+│   │   └── .meta.json
+│   └── Chapter2/
+│       └── ...
+├── JM123456/
+│   └── ...
+└── ...
+```
+
+- **缓存检查**：当请求下载已缓存的章节时，直接使用本地文件
+- **缓存过期**：超过 `cache_ttl` 的缓存将被视为过期，重新下载
+- **手动清理**：删除 `JMxxxxxx/` 目录可清空特定漫画缓存
+
+## 注意事项
+
+⚠️ **重要提示：**
+- 本插件仅供学习研究用途
+- 请尊重禁漫天堂的服务器资源，不要频繁或大量下载
+- 建议在配置中设置合理的 `max_images` 限制
+- 某些漫画可能需要账号登录才能访问，请根据需要配置认证
+- 加密密码默认为 `114514`，如需修改请在配置中调整
+
+## 故障排除
+
+### 错误：jmcomic 库未安装
+**解决方案：** 运行 `pip install jmcomic -U` 更新安装
+
+### 错误：pyzipper 未安装
+**解决方案：** 运行 `pip install pyzipper` 安装；不安装则压缩包无法加密
+
+### 下载很慢或失败
+**可能原因：**
+- 网络不稳定或 IP 被限制
+- jmcomic 库可能需要更新配置
+- 尝试在配置中调整 `client` 为 "html" 或 "api"
+
+### 缓存误用导致图片重复
+**解决方案：** 删除 `data/JMxxxxxx/ChapterN/.meta.json` 或清空该目录，重新下载
+- 网络连接问题
+- IP 被限制（建议使用代理）
+- 禁漫服务器临时不可用
+
+**解决方案：** 检查网络连接，稍后重试
+
+### 无法导入 jmcomic
+**可能原因：**
+- 依赖未正确安装
+
+**解决方案：** 确保在正确的 Python 环境中安装了依赖
+
+## 许可证
+
+MIT License
+
+## 贡献
+
+欢迎提交 Issue 和 Pull Request！
+
+## 参考
+
+- [JMComic-Crawler-Python](https://github.com/hect0x7/JMComic-Crawler-Python)
+- [AstrBot 文档](https://docs.astrbot.app/)
