@@ -1,12 +1,5 @@
-name: astrbot_plugin_jmcomic_downloader
-display_name: JMComic漫画下载器
-desc: 支持通过指令 /jm 下载禁漫天堂漫画，支持合并转发和压缩文件上传
-version: v1.0.0
-author: Your Name
-repo: https://github.com/yourusername/astrbot_plugin_jmcomic_downloader
-compatibility:
-  min_astrbot_version: "4.11.4"
-platforms:
-  - aiocqhttp
-  - qq
-  - telegram
+name: JMComic Downloader (Cosmos Core)
+desc: JM漫画下载插件 - 支持搜下载、搜索、合并转发、加密PDF/ZIP打包。由 JM-Cosmos II 强力驱动。
+version: v2.6.6-merged
+author: GEMILUXVII & RivenCopi
+repo: https://github.com/GEMILUXVII/astrbot_plugin_jm_cosmos
